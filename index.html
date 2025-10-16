@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คู่มือระบบเฝ้าระวังคนนอนละเมอ - Raspberry Pi + AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            color: #e0e0e0;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 3px solid #00d9ff;
+            box-shadow: 0 4px 20px rgba(0, 217, 255, 0.3);
+        }
+
+        header h1 {
+            color: #00d9ff;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+        }
+
+        header p {
+            color: #aaa;
+            font-size: 1.2em;
+        }
+
+        nav {
+            background: #16213e;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        nav a {
+            color: #00d9ff;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            transition: all 0.3s;
+            display: block;
+        }
+
+        nav a:hover {
+            background: rgba(0, 217, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        section {
+            background: rgba(26, 26, 46, 0.8);
+            margin: 30px 0;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 217, 255, 0.1);
+        }
+
+        h2 {
+            color: #00d9ff;
+            font-size: 2em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(0, 217, 255, 0.3);
+        }
+
+        h3 {
+            color: #4fc3f7;
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        h4 {
+            color: #81d4fa;
+            font-size: 1.2em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .code-block {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .code-block code {
+            color: #c9d1d9;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .code-label {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #00d9ff;
+            color: #0a0a0a;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .highlight {
+            background: rgba(0, 217, 255, 0.2);
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #00d9ff;
+            font-weight: bold;
+        }
+
+        .warning {
+            background: rgba(255, 152, 0, 0.1);
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .success {
+            background: rgba(76, 175, 80, 0.1);
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .info {
+            background: rgba(33, 150, 243, 0.1);
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .card {
+            background: rgba(22, 33, 62, 0.6);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.3);
+        }
+
+        .card h4 {
+            margin-top: 0;
+        }
+
+        .diagram {
+            background: #0a0a0a;
+            border: 2px solid #00d9ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            font-family: monospace;
+            color: #00ff00;
+            overflow-x: auto;
+        }
+
+        .step {
+            background: rgba(0, 217, 255, 0.05);
+            border-left: 3px solid #00d9ff;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .step-number {
+            display: inline-block;
+            background: #00d9ff;
+            color: #0a0a0a;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+        }
+
+        th {
+            background: rgba(0, 217, 255, 0.2);
+            color: #00d9ff;
+            font-weight: bold;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin: 0 5px;
+        }
+
+        .badge-green {
+            background: #4caf50;
+            color: white;
+        }
+
+        .badge-red {
+            background: #f44336;
+            color: white;
+        }
+
+        .badge-blue {
+            background: #2196f3;
+            color: white;
+        }
+
+        .badge-yellow {
+            background: #ff9800;
+            color: white;
+        }
+
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin: 8px 0;
+        }
+
+        a {
+            color: #00d9ff;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            background: #16213e;
+            color: #aaa;
+            text-align: center;
+            padding: 30px;
+            margin-top: 50px;
+            border-top: 3px solid #00d9ff;
+        }
+
+        .emoji {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            nav ul {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Syntax Highlighting */
+        .keyword { color: #ff7b72; }
+        .string { color: #a5d6ff; }
+        .comment { color: #8b949e; font-style: italic; }
+        .function { color: #d2a8ff; }
+        .number { color: #79c0ff; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🛏️ ระบบเฝ้าระวังคนนอนละเมอ</h1>
+        <p>คู่มือสมบูรณ์สำหรับพัฒนาด้วย Raspberry Pi + AI (MoveNet)</p>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="#intro">บทนำ</a></li>
+            <li><a href="#install">การติดตั้ง</a></li>
+            <li><a href="#structure">โครงสร้างโค้ด</a></li>
+            <li><a href="#detection">การตรวจจับ</a></li>
+            <li><a href="#ui">สร้าง UI</a></li>
+            <li><a href="#advanced">ขั้นสูง</a></li>
+            <li><a href="#faq">FAQ</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <!-- บทนำ -->
+        <section id="intro">
+            <h2><span class="emoji">📖</span>บทนำ</h2>
+            
+            <p>ระบบนี้ออกแบบมาเพื่อ<span class="highlight">เฝ้าระวังผู้ป่วยหรือผู้สูงอายุที่นอนบนเตียง</span> โดยใช้ปัญญาประดิษฐ์ (AI) ในการตรวจจับว่าบุคคลกำลัง<strong>นอนอยู่บนเตียง</strong>หรือ<strong>ลุกขึ้นมา</strong></p>
+
+            <div class="grid">
+                <div class="card">
+                    <h4>🎯 วัตถุประสงค์</h4>
+                    <ul>
+                        <li>ป้องกันอุบัติเหตุจากการลุกละเมอ</li>
+                        <li>แจ้งเตือนทันทีเมื่อมีการลุก</li>
+                        <li>บันทึก log เหตุการณ์อัตโนมัติ</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>🛠️ เทคโนโลยีที่ใช้</h4>
+                    <ul>
+                        <li><strong>MoveNet Thunder</strong> - AI ตรวจจับท่าทาง</li>
+                        <li><strong>OpenCV</strong> - ประมวลผลภาพ</li>
+                        <li><strong>Tkinter</strong> - สร้าง GUI</li>
+                        <li><strong>Python 3.13</strong></li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>✨ คุณสมบัติเด่น</h4>
+                    <ul>
+                        <li>ตรวจจับแบบเรียลไทม์ (Real-time)</li>
+                        <li>แสดง skeleton บนร่างกายคน</li>
+                        <li>UI สวยงามสำหรับ Touch Display</li>
+                        <li>บันทึก log พร้อม timestamp</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>การทำงานของระบบ</h3>
+            <div class="diagram">
+                <pre>
+┌─────────────┐      ┌──────────────┐      ┌──────────────┐
+│   Camera    │ ───> │  AI Model    │ ───> │   Analysis   │
+│             │      │  (MoveNet)   │      │  (Lying/Up)  │
+└─────────────┘      └──────────────┘      └──────┬───────┘
+                                                   │
+                                                   ↓
+┌─────────────┐      ┌──────────────┐      ┌──────────────┐
+│  Log File   │ <─── │   Display    │ <─── │    Alert     │
+│             │      │   (UI/Web)   │      │   System     │
+└─────────────┘      └──────────────┘      └──────────────┘
+                </pre>
+            </div>
+        </section>
+
+        <!-- การติดตั้ง -->
+        <section id="install">
+            <h2><span class="emoji">⚙️</span>การติดตั้งระบบ</h2>
+
+            <div class="warning">
+                <strong>⚠️ ข้อกำหนดเบื้องต้น:</strong>
+                <ul>
+                    <li>Raspberry Pi 4/5 (แนะนำ 4GB RAM ขึ้นไป)</li>
+                    <li>Raspberry Pi OS (Debian Bookworm)</li>
+                    <li>USB Camera หรือ Pi Camera Module</li>
+                    <li>Touch Display (ถ้าต้องการใช้ UI)</li>
+                </ul>
+            </div>
+
+            <h3>ขั้นตอนที่ 1: ติดตั้ง Dependencies</h3>
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>อัพเดทระบบ</strong>
+                <div class="code-block">
+                    <div class="code-label">Bash</div>
+                    <code><span class="keyword">sudo</span> apt-get update
+<span class="keyword">sudo</span> apt-get upgrade -y</code>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>ติดตั้ง Python packages ที่จำเป็น</strong>
+                <div class="code-block">
+                    <div class="code-label">Bash</div>
+                    <code><span class="keyword">sudo</span> apt-get install python3-full python3-venv libatlas-base-dev -y
+<span class="keyword">sudo</span> apt-get install python3-tk python3-pil python3-pil.imagetk -y</code>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>สร้าง Virtual Environment</strong>
+                <div class="code-block">
+                    <div class="code-label">Bash</div>
+                    <code><span class="keyword">cd</span> ~/Project
+python3 -m venv venv
+<span class="keyword">source</span> venv/bin/activate</code>
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">4</span>
+                <strong>ติดตั้ง Python Libraries</strong>
+                <div class="code-block">
+                    <div class="code-label">Bash</div>
+                    <code>pip install --upgrade pip
+pip install opencv-python numpy tensorflow Pillow</code>
+                </div>
+            </div>
+
+            <div class="success">
+                <strong>✅ เสร็จแล้ว!</strong> ระบบพร้อมใช้งาน
+            </div>
+
+            <h3>ขั้นตอนที่ 2: สร้างโค้ดโปรแกรม</h3>
+            <div class="code-block">
+                <div class="code-label">Bash</div>
+                <code><span class="keyword">cd</span> ~/Project
+nano bed_monitor.py</code>
+            </div>
+
+            <p>จากนั้นคัดลอกโค้ดจาก artifact มาวาง แล้วกด <kbd>Ctrl+X</kbd>, <kbd>Y</kbd>, <kbd>Enter</kbd></p>
+        </section>
+
+        <!-- โครงสร้างโค้ด -->
+        <section id="structure">
+            <h2><span class="emoji">🏗️</span>โครงสร้างโค้ด</h2>
+
+            <h3>ภาพรวมของโปรแกรม</h3>
+            <div class="diagram">
+                <pre>
+📦 Bed Monitor System
+├── 📥 Import Libraries
+├── ⚙️  Configuration Variables
+├── 🤖 AI Model Loading
+│   ├── Download MoveNet Model
+│   └── Initialize TensorFlow Interpreter
+├── 🔍 Detection Functions
+│   ├── detect_pose()
+│   ├── check_bed_status()
+│   ├── draw_skeleton()
+│   └── log_event()
+├── 🎨 BedMonitorUI Class
+│   ├── __init__()
+│   ├── setup_ui()
+│   ├── start_monitoring()
+│   ├── stop_monitoring()
+│   ├── update_video()
+│   └── Helper Methods
+└── ▶️  Main Execution
+                </pre>
+            </div>
+
+            <h3>ส่วนประกอบหลัก</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ส่วนประกอบ</th>
+                        <th>หน้าที่</th>
+                        <th>ไฟล์/Module</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="badge badge-blue">AI Model</span></td>
+                        <td>ตรวจจับท่าทางคน 17 จุด</td>
+                        <td>movenet_thunder.tflite</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-green">Detection</span></td>
+                        <td>วิเคราะห์ว่านอนหรือลุก</td>
+                        <td>check_bed_status()</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-yellow">UI</span></td>
+                        <td>แสดงผลและควบคุม</td>
+                        <td>BedMonitorUI Class</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-red">Logging</span></td>
+                        <td>บันทึกเหตุการณ์</td>
+                        <td>log_event()</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- การตรวจจับ -->
+        <section id="detection">
+            <h2><span class="emoji">🔍</span>การทำงานของระบบตรวจจับ</h2>
+
+            <h3>1. ฟังก์ชัน detect_pose()</h3>
+            <p>ฟังก์ชันนี้รับภาพเข้ามาและส่งออก <span class="highlight">17 จุด keypoints</span> บนร่างกายคน</p>
+
+            <div class="code-block">
+                <div class="code-label">Python</div>
+                <code><span class="keyword">def</span> <span class="function">detect_pose</span>(frame):
+    <span class="comment"># 1. แปลงสี BGR → RGB</span>
+    img = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+    
+    <span class="comment"># 2. ปรับขนาดเป็น 256x256</span>
+    img = cv2.resize(img, (<span class="number">256</span>, <span class="number">256</span>))
+    
+    <span class="comment"># 3. เพิ่มมิติ batch</span>
+    img = np.expand_dims(img, axis=<span class="number">0</span>)
+    
+    <span class="comment"># 4. แปลงเป็น uint8</span>
+    img = img.astype(np.uint8)
+    
+    <span class="comment"># 5. ป้อนเข้า model</span>
+    interpreter.set_tensor(input_details[<span class="number">0</span>][<span class="string">'index'</span>], img)
+    interpreter.invoke()
+    
+    <span class="comment"># 6. ดึงผลลัพธ์</span>
+    <span class="keyword">return</span> interpreter.get_tensor(output_details[<span class="number">0</span>][<span class="string">'index'</span>])[<span class="number">0</span>][<span class="number">0</span>]</code>
+            </div>
+
+            <h4>อธิบายแต่ละขั้นตอน:</h4>
+            <ul>
+                <li><strong>ขั้นที่ 1:</strong> OpenCV ใช้สี BGR แต่ AI Model ต้องการ RGB จึงต้องแปลง</li>
+                <li><strong>ขั้นที่ 2:</strong> Model รับภาพขนาด 256×256 pixel เท่านั้น</li>
+                <li><strong>ขั้นที่ 3:</strong> เพิ่ม dimension จาก (256,256,3) → (1,256,256,3)</li>
+                <li><strong>ขั้นที่ 5-6:</strong> รัน AI และดึงผลลัพธ์ออกมา</li>
+            </ul>
+
+            <div class="info">
+                <strong>💡 ผลลัพธ์ที่ได้:</strong> Array ขนาด (17, 3) คือ 17 จุดบนร่างกาย แต่ละจุดมี [y, x, confidence]
+            </div>
+
+            <h3>2. 17 Keypoints บนร่างกาย</h3>
+            <div class="diagram">
+                <pre>
+       0 (nose)
+      / \
+    1     2 (eyes)
+    |     |
+    3     4 (ears)
+     \   /
+   5──┬──6 (shoulders)
+      │
+   7  │  8 (elbows)
+   │  │  │
+   9  │  10 (wrists)
+      │
+  11──┴──12 (hips)
+  │      │
+  13     14 (knees)
+  │      │
+  15     16 (ankles)
+                </pre>
+            </div>
+
+            <h3>3. ฟังก์ชัน check_bed_status()</h3>
+            <p>ฟังก์ชันนี้วิเคราะห์ keypoints และตัดสินใจว่าคนกำลัง<span class="highlight">นอน</span>หรือ<span class="highlight">ลุก</span></p>
+
+            <div class="code-block">
+                <div class="code-label">Python</div>
+                <code><span class="keyword">def</span> <span class="function">check_bed_status</span>(kp, h, w):
+    <span class="comment"># คำนวณตำแหน่งกึ่งกลางไหล่และสะโพก</span>
+    shoulder_y = (points[<span class="string">'left_shoulder'</span>][<span class="number">1</span>] + 
+                  points[<span class="string">'right_shoulder'</span>][<span class="number">1</span>]) / <span class="number">2</span>
+    hip_y = (points[<span class="string">'left_hip'</span>][<span class="number">1</span>] + 
+             points[<span class="string">'right_hip'</span>][<span class="number">1</span>]) / <span class="number">2</span>
+    
+    <span class="comment"># คำนวณความแตกต่างแนวตั้ง (normalize)</span>
+    vertical_diff = abs(hip_y - shoulder_y) / h
+    
+    <span class="comment"># ตัดสินใจ</span>
+    <span class="keyword">return</span> <span class="string">"LYING"</span> <span class="keyword">if</span> vertical_diff < <span class="number">0.18</span> <span class="keyword">else</span> <span class="string">"UP"</span></code>
+            </div>
+
+            <h4>หลักการทำงาน:</h4>
+            <div class="grid">
+                <div class="card">
+                    <h4>🟢 สถานะ LYING (นอน)</h4>
+                    <p><code>vertical_diff < 0.18</code></p>
+                    <p>ไหล่และสะโพกอยู่ใกล้กันในแนวตั้ง (ร่างกายแนวนอน)</p>
+                </div>
+
+                <div class="card">
+                    <h4>🔴 สถานะ UP (ลุก)</h4>
+                    <p><code>vertical_diff ≥ 0.18</code></p>
+                    <p>ไหล่และสะโพกห่างกันในแนวตั้ง (ร่างกายแนวตั้ง)</p>
+                </div>
+            </div>
+
+            <div class="warning">
+                <strong>⚙️ ปรับค่า Threshold:</strong> เปลี่ยนค่า <code>0.18</code> เพื่อปรับความไว
+                <ul>
+                    <li><code>0.15</code> = เข้มงวด (ต้องนอนราบมาก)</li>
+                    <li><code>0.18</code> = ปานกลาง (แนะนำ)</li>
+                    <li><code>0.22</code> = ผ่อนปราน (นอนเอียงก็นับ)</li>
+                </ul>
+            </div>
+
+            <h3>4. ฟังก์ชัน draw_skeleton()</h3>
+            <p>วาดโครงร่างคนบนภาพเพื่อให้เห็นภาพชัดเจน</p>
+
+            <div class="code-block">
+                <div class="code-label">Python</div>
+                <code><span class="keyword">def</span> <span class="function">draw_skeleton</span>(frame, kp, h, w):
+    <span class="comment"># วาดจุด keypoints</span>
+    <span class="keyword">for</span> i <span class="keyword">in</span> range(len(kp)):
+        y, x, conf = kp[i]
+        <span class="keyword">if</span> conf > <span class="number">0.3</span>:  <span class="comment"># ความมั่นใจ > 30%</span>
+            px, py = int(x * w), int(y * h)
+            cv2.circle(frame, (px, py), <span class="number">6</span>, (<span class="number">0</span>, <span class="number">255</span>, <span class="number">255</span>), -<span class="number">1</span>)
+    
+    <span class="comment"># วาดเส้นเชื่อม</span>
+    edges = [(<span class="number">5</span>,<span class="number">6</span>), (<span class="number">5</span>,<span class="number">11</span>), (<span class="number">6</span>,<span class="number">12</span>), (<span class="number">11</span>,<span class="number">12</span>), ...]
+    <span class="keyword">for</span> edge <span class="keyword">in</span> edges:
+        <span class="keyword">if</span> points[edge[<span class="number">0</span>]] <span class="keyword">and</span> points[edge[<span class="number">1</span>]]:
+            cv2.line(frame, points[edge[<span class="number">0</span>]], points[edge[<span class="number">1</span>]], 
+                    (<span class="number">0</span>, <span class="number">255</span>, <span class="number">0</span>), <span class="number">3</span>)</code>
+            </div>
+
+            <div class="info">
+                <strong>💡 Tips:</strong> ปรับ <code>conf > 0.3</code> เป็นค่าสูงขึ้นถ้าต้องการความแม่นยำมากขึ้น (เช่น 0.5)
+            </div>
+        </section>
+
+        <!-- สร้าง UI -->
+        <section id="ui">
+            <h2><span class="emoji">🎨</span>การสร้าง User Interface</h2>
+
+            <h3>โครงสร้าง UI</h3>
+            <div class="diagram">
+                <pre>
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  🛏️ ระบบเฝ้าระวัง     [นาฬิกา] 15:30:45  ┃
+┣━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━┫
+┃                     ┃  สถานะปัจจุบัน     ┃
+┃   📹 Video Feed     ┃      🟢            ┃
+┃   + Skeleton        ┃  นอนอยู่บนเตียง    ┃
+┃   (480x360)         ┃  Duration: 125s    ┃
+┃                     ┃                    ┃
+┃                     ┃  [▶ เริ่มเฝ้าระวัง] ┃
+┃                     ┃  [⏸ หยุดเฝ้าระวัง]  ┃
+┃                     ┃                    ┃
+┃                     ┃  📊 ข้อมูลระบบ     ┃
+┃                     ┃  FPS: 18           ┃
+┃                     ┃  สถานะ: ทำงาน     ┃
+┃                     ┃                    ┃
+┃                     ┃  📝 Log            ┃
+┃                     ┃  [แสดง log...]     ┃
+┗━━━━━━━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━━━━━━┛
+                </pre>
+            </div>
+
+            <h3>Class BedMonitorUI</h3>
+            <p>Class หลักสำหรับสร้างและจัดการหน้าต่างโปรแกรม</p>
+
+            <h4>1. การเริ่มต้น (__init__)</h4>
+            <div class="code-block">
+                <div class="code-label">Python</div>
+                <code><span class="keyword">class</span> <span class="function">BedMonitorUI</span>:
+    <span class="keyword">def</span> <span class="function">__init__</span>(self, root):
+        self.root = root
+        self.root.title(<span class="string">"ระบบเฝ้าระวังคนนอนละเมอ"</span>)
+        self.root.geometry(<span class="string">"800x480"</span>)
+        
+        <span class="comment"># ตัวแปรสำหรับเก็บสถานะ</span>
+        self.cap = <span class="keyword">None</span>
+        self.is_running = <span class="keyword">False</span>
+        self.current_state = <span class="string">"NO_PERSON"</span>
+        
+        self.setup_ui()  <span class="comment"># สร้าง UI</span></code>
+            </div>
+
+            <h4>2. สร้าง UI Components</h4>
+            <p>ใช้ Tkinter สร้างส่วนต่างๆ:</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Widget</th>
+                        <th>คำสั่ง</th>
+                        <th>หน้าที่</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Frame</td>
+                        <td><code>tk.Frame()</code></td>
+                        <td>กล่องสำหรับจัดกลุ่ม widgets</td>
+                    </tr>
+                    <tr>
+                        <td>Label</td>
+                        <td><code>tk.Label()</code></td>
+                        <td>แสดงข้อความหรือภาพ</td>
+                    </tr>
+                    <tr>
+                        <td>Button</td>
+                        <td><code>tk.Button()</code></td>
+                        <td>ปุ่มกด (เชื่อมกับ function)</td>
+                    </tr>
+                    <tr>
+                        <td>Text</td>
+                        <td><code>tk.Text()</code></td>
+                        <td>กล่องข้อความหลายบรรทัด</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h4>3. การจัดวาง Layout</h4>
+            <div class="code-block">
+                <div class="code-label">Python</div>
+                <code><span class="comment"># pack() - วางตามลำดับ</span>
+top_bar.pack(fill=<span class="string">'x'</span>)  <span class="comment"># เติมเต็มแนวนอน</span>
+
+<span class="comment"># side - กำหนดทิศทาง</span>
+left_panel.pack(side=<span class="string">'left'</span>, fill=<span class="string">'both'</span>, expand=<span class="keyword">True</span>)
+right_panel.pack(side=<span class="string">'right'</span>, fill=<span class="string">'y'</span>)</code>
+            </div>
+
+            <h4>4. Event Loop</h4>
+            <p>วิธีการอัพเดทภาพอย่างต่อเนื่องโดยไม่ block โปรแกรม:</p>
+
+            <div class="code-block">
+                <div class="code-label">Python</div>
+                <code><span class="keyword">def</span> <span class="function">update_video</span>(self):
+    <span class="keyword">if</span> <span class="keyword">not</span> self.is_running:
+        <span class="keyword">return</span>
+    
+    <span class="comment"># 1. อ่านภาพจากกล้อง</span>
+    ret, frame = self.cap.read()
+    
+    <span class="comment"># 2. ประมวลผล (detect, draw, analyze)</span>
+    keypoints = detect_pose(frame)
+    frame = draw_skeleton(frame, keypoints, h, w)
+    status = check_bed_status(keypoints, h, w)
+    
+    <span class="comment"># 3. อัพเดท UI</span>
+    self.status_label.config(text=status_text)
+    
+    <span class="comment"># 4. เรียกตัวเองอีกรอบหลัง 30ms</span>
+    self.root.after(<span class="number">30</span>, self.update_video)  <span class="comment"># ~33 FPS</span></code>
+            </div>
+
+            <div class="warning">
+                <strong>⚠️ สำคัญ:</strong> ใช้ <code>root.after()</code> แทน <code>while True</code> เพื่อไม่ให้ block event loop
+            </div>
+
+            <h3>การแปลงภาพสำหรับ Tkinter</h3>
+            <p>OpenCV ใช้ NumPy array แต่ Tkinter ต้องการ PhotoImage:</p>
+
+            <div class="code-block">
+                <div class="code-label">Python</div>
+                <code><span class="comment"># 1. แปลง BGR → RGB</span>
+frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+
+<span class="comment"># 2. NumPy → PIL Image</span>
+img = Image.fromarray(frame)
+
+<span class="comment"># 3. PIL → Tkinter PhotoImage</span>
+imgtk = ImageTk.PhotoImage(image=img)
+
+<span class="comment"># 4. แสดงบน Label (เก็บ reference!)</span>
+self.video_label.imgtk = imgtk  <span class="comment"># ⚠️ สำคัญมาก!</span>
+self.video_label.config(image=imgtk)</code>
+            </div>
+
+            <div class="info">
+                <strong>💡 ทำไมต้องเก็บ reference?</strong> ถ้าไม่เก็บ <code>imgtk</code> ไว้ Python จะลบภาพทิ้งทันที (Garbage Collection)
+            </div>
+        </section>
+
+        <!-- ขั้นสูง -->
+        <section id="advanced">
+            <h2><span class="emoji">🚀</span>ฟีเจอร์ขั้นสูง</h2>
+
+            <h3>1. การปรับแต่งการตรวจจับ</h3>
+            <div class="grid">
+                <div class="card">
+                    <h4>ปรับความไว</h4>
+                    <div class="code-block">
+                        <code><span class="comment"># เปลี่ยนที่นี่</span>
+vertical_diff < <span class="number">0.18</span></code>
+                    </div>
+                    <p>ลดค่า = เข้มงวดขึ้น<br>เพิ่มค่า = ผ่อนปรานขึ้น</p>
+                </div>
+
+                <div class="card">
+                    <h4>ปรับ Confidence</h4>
+                    <div class="code-block">
+                        <code><span class="comment"># เปลี่ยนที่นี่</span>
+<span class="keyword">if</span> conf > <span class="number">0.3</span>:</code>
+                    </div>
+                    <p>เพิ่มค่า = แม่นยำขึ้น<br>ลดค่า = ตรวจจับง่ายขึ้น</p>
+                </div>
+
+                <div class="card">
+                    <h4>ปรับเวลาแจ้งเตือน</h4>
+                    <div class="code-block">
+                        <code>ALERT_DURATION = <span class="number">3</span>  <span class="comment"># วินาที</span></code>
+                    </div>
+                    <p>เปลี่ยนระยะเวลาแสดง Alert Panel</p>
+                </div>
+            </div>
+
+            <h3>2. เพิ่มเสียงเตือน</h3>
+            <div class="code-block">
+                <div class="code-label">Python</div>
+                <code><span class="keyword">import</span> os
+
+<span class="comment"># เพิ่มในส่วน update_video() เมื่อตรวจพบการลุก</span>
+<span class="keyword">if</span> status == <span class="string">"UP"</span>:
+    <span class="comment"># ใช้ espeak (ติดตั้ง: sudo apt-get install espeak)</span>
+    os.system(<span class="string">'espeak "Alert! Person got up" 2>/dev/null &'</span>)
+    
+    <span class="comment"># หรือใช้ beep</span>
+    os.system(<span class="string">'beep -f 1000 -l 500 2>/dev/null &'</span>)</code>
+            </div>
+
+            <h3>3. บันทึกภาพเมื่อลุก</h3>
+            <div class="code-block">
+                <div class="code-label">Python</div>
+                <code><span class="keyword">if</span> status == <span class="string">"UP"</span>:
+    timestamp = datetime.now().strftime(<span class="string">"%Y%m%d_%H%M%S"</span>)
+    filename = <span class="string">f"alert_{timestamp}.jpg"</span>
+    cv2.imwrite(filename, frame)
+    self.add_log(<span class="string">f"📸 บันทึกภาพ: {filename}"</span>)</code>
+            </div>
+
+            <h3>4. ส่งการแจ้งเตือนผ่าน LINE Notify</h3>
+            <div class="code-block">
+                <div class="code-label">Python</div>
+                <code><span class="keyword">import</span> requests
+
+LINE_TOKEN = <span class="string">"YOUR_LINE_NOTIFY_TOKEN"</span>
+
+<span class="keyword">def</span> <span class="function">send_line</span>(message):
+    <span class="keyword">if</span> LINE_TOKEN == <span class="string">"YOUR_LINE_NOTIFY_TOKEN"</span>:
+        <span class="keyword">return</span>  <span class="comment"># ยังไม่ได้ตั้งค่า</span>
+    
+    url = <span class="string">"https://notify-api.line.me/api/notify"</span>
+    headers = {<span class="string">"Authorization"</span>: <span class="string">f"Bearer {LINE_TOKEN}"</span>}
+    data = {<span class="string">"message"</span>: <span class="string">f"\n🛏️ {message}"</span>}
+    
+    <span class="keyword">try</span>:
+        requests.post(url, headers=headers, data=data)
+    <span class="keyword">except</span>:
+        <span class="keyword">pass</span>
+
+<span class="comment"># ใช้งาน</span>
+<span class="keyword">if</span> status == <span class="string">"UP"</span>:
+    send_line(<span class="string">"⚠️ คนลุกจากเตียงแล้ว!"</span>)</code>
+            </div>
+
+            <div class="info">
+                <strong>📱 วิธีรับ LINE Token:</strong>
+                <ol>
+                    <li>ไปที่ <a href="https://notify-bot.line.me/" target="_blank">https://notify-bot.line.me/</a></li>
+                    <li>ล็อกอินด้วย LINE</li>
+                    <li>กด "My page" → "Generate token"</li>
+                    <li>ตั้งชื่อและเลือกกลุ่ม</li>
+                    <li>Copy token มาใส่ในโค้ด</li>
+                </ol>
+            </div>
+
+            <h3>5. Auto-start เมื่อเปิดเครื่อง</h3>
+            <div class="code-block">
+                <div class="code-label">Bash</div>
+                <code><span class="comment"># สร้าง autostart file</span>
+mkdir -p ~/.config/autostart
+nano ~/.config/autostart/bed_monitor.desktop</code>
+            </div>
+
+            <p>เนื้อหาของไฟล์:</p>
+            <div class="code-block">
+                <div class="code-label">Desktop Entry</div>
+                <code>[Desktop Entry]
+Type=Application
+Name=Bed Monitor System
+Exec=/bin/bash -c "export DISPLAY=:0 && cd /home/winnie/Project && source venv/bin/activate && python bed_monitor_full.py"
+Terminal=false
+StartupNotify=false</code>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq">
+            <h2><span class="emoji">❓</span>คำถามที่พบบ่อย (FAQ)</h2>
+
+            <div class="grid">
+                <div class="card">
+                    <h4>Q: FPS ต่ำมาก (< 10 FPS)</h4>
+                    <p><strong>A:</strong> ลดความละเอียดกล้อง:</p>
+                    <div class="code-block">
+                        <code>cap.set(cv2.CAP_PROP_FRAME_WIDTH, <span class="number">320</span>)
+cap.set(cv2.CAP_PROP_FRAME_HEIGHT, <span class="number">240</span>)</code>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h4>Q: กล้องไม่ทำงาน</h4>
+                    <p><strong>A:</strong> ตรวจสอบ:</p>
+                    <ul>
+                        <li>เสียบ USB Camera แล้วหรือยัง</li>
+                        <li>รัน: <code>ls /dev/video*</code></li>
+                        <li>เปิดกล้องใน raspi-config</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>Q: Tkinter แสดงหน้าจอดำ</h4>
+                    <p><strong>A:</strong> ตั้งค่า DISPLAY:</p>
+                    <div class="code-block">
+                        <code><span class="keyword">export</span> DISPLAY=<span class="string">:0</span></code>
+                    </div>
+                    <p>หรือรันผ่าน VNC</p>
+                </div>
+
+                <div class="card">
+                    <h4>Q: ตรวจจับไม่แม่นยำ</h4>
+                    <p><strong>A:</strong> ปรับค่า threshold:</p>
+                    <div class="code-block">
+                        <code>vertical_diff < <span class="number">0.15</span>  <span class="comment"># เข้มงวด</span>
+vertical_diff < <span class="number">0.22</span>  <span class="comment"># ผ่อนปราน</span></code>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h4>Q: ติดตั้ง TensorFlow ไม่ได้</h4>
+                    <p><strong>A:</strong> ลองคำสั่งนี้:</p>
+                    <div class="code-block">
+                        <code>pip install tensorflow-cpu</code>
+                    </div>
+                    <p>หรือใช้ tflite-runtime</p>
+                </div>
+
+                <div class="card">
+                    <h4>Q: Out of Memory</h4>
+                    <p><strong>A:</strong> เพิ่ม swap space:</p>
+                    <div class="code-block">
+                        <code><span class="keyword">sudo</span> dphys-swapfile swapoff
+<span class="keyword">sudo</span> nano /etc/dphys-swapfile
+<span class="comment"># เปลี่ยน CONF_SWAPSIZE=2048</span>
+<span class="keyword">sudo</span> dphys-swapfile setup
+<span class="keyword">sudo</span> dphys-swapfile swapon</code>
+                    </div>
+                </div>
+            </div>
+
+            <h3>แก้ปัญหาทั่วไป</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ปัญหา</th>
+                        <th>สาเหตุ</th>
+                        <th>วิธีแก้</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>ภาพกระตุก</td>
+                        <td>FPS ต่ำ</td>
+                        <td>ลดความละเอียด หรือปิดโปรแกรมอื่น</td>
+                    </tr>
+                    <tr>
+                        <td>ไม่พบคน</td>
+                        <td>แสงน้อย หรือมุมกล้องผิด</td>
+                        <td>เพิ่มแสง, ปรับตำแหน่งกล้อง</td>
+                    </tr>
+                    <tr>
+                        <td>Alert บ่อยเกินไป</td>
+                        <td>ความไวสูง</td>
+                        <td>เพิ่มค่า vertical_diff threshold</td>
+                    </tr>
+                    <tr>
+                        <td>Log ไม่บันทึก</td>
+                        <td>Permission หรือ path ผิด</td>
+                        <td>ตรวจสอบสิทธิ์ไฟล์</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Performance Tips</h3>
+            <div class="grid">
+                <div class="card">
+                    <h4>🚀 เพิ่มความเร็ว</h4>
+                    <ul>
+                        <li>ลดความละเอียดภาพ</li>
+                        <li>เพิ่ม interval ของ after()</li>
+                        <li>ปิด subprocess ที่ไม่จำเป็น</li>
+                        <li>ใช้ model_complexity=0</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>🎯 เพิ่มความแม่นยำ</h4>
+                    <ul>
+                        <li>เพิ่มแสงสว่าง</li>
+                        <li>ปรับมุมกล้องให้ดี</li>
+                        <li>เพิ่ม confidence threshold</li>
+                        <li>ใช้ความละเอียดสูงขึ้น</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>🔋 ประหยัดพลังงาน</h4>
+                    <ul>
+                        <li>ปิดจอเมื่อไม่ใช้งาน</li>
+                        <li>ลด FPS เมื่อไม่มีคน</li>
+                        <li>ปิด WiFi ถ้าไม่ใช้</li>
+                        <li>ใช้ sleep mode</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- สรุป -->
+        <section>
+            <h2><span class="emoji">🎓</span>สรุป</h2>
+            
+            <p>คุณได้เรียนรู้:</p>
+            <ul>
+                <li>✅ วิธีติดตั้งและตั้งค่า Raspberry Pi สำหรับ AI</li>
+                <li>✅ การใช้ MoveNet ตรวจจับท่าทางคน</li>
+                <li>✅ การวิเคราะห์ keypoints เพื่อแยกสถานะนอน/ลุก</li>
+                <li>✅ การสร้าง UI ด้วย Tkinter</li>
+                <li>✅ เทคนิคการประมวลผลภาพด้วย OpenCV</li>
+                <li>✅ การจัดการ Event Loop ใน Tkinter</li>
+                <li>✅ การเพิ่มฟีเจอร์เสริม (LINE, เสียง, บันทึกภาพ)</li>
+            </ul>
+
+            <div class="success">
+                <h3>🎉 ขั้นตอนถัดไป</h3>
+                <ol>
+                    <li>ทดสอบระบบในสภาพแวดล้อมจริง</li>
+                    <li>ปรับแต่งค่าต่างๆ ให้เหมาะสม</li>
+                    <li>เพิ่มฟีเจอร์ตามต้องการ</li>
+                    <li>ทำเป็น Web UI สำหรับเข้าถึงผ่านมือถือ</li>
+                    <li>ขยายระบบรองรับกล้องหลายตัว</li>
+                </ol>
+            </div>
+
+            <div class="info">
+                <h3>📚 แหล่งข้อมูลเพิ่มเติม</h3>
+                <ul>
+                    <li><a href="https://www.tensorflow.org/lite" target="_blank">TensorFlow Lite Documentation</a></li>
+                    <li><a href="https://docs.opencv.org/" target="_blank">OpenCV Documentation</a></li>
+                    <li><a href="https://docs.python.org/3/library/tkinter.html" target="_blank">Tkinter Documentation</a></li>
+                    <li><a href="https://www.raspberrypi.com/documentation/" target="_blank">Raspberry Pi Documentation</a></li>
+                </ul>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>พัฒนาด้วย ❤️ สำหรับชุมชน Raspberry Pi และ AI</p>
+        <p>© 2025 Bed Monitor System - Open Source Project</p>
+    </footer>
+
+    <script>
+        // Smooth scrolling
+        document.querySelectorAll('nav a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Code copy button (optional enhancement)
+        document.querySelectorAll('.code-block').forEach(block => {
+            const button = document.createElement('button');
+            button.textContent = '📋 Copy';
+            button.style.cssText = 'position: absolute; top: 10px; left: 10px; background: #4CAF50; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8em;';
+            
+            button.addEventListener('click', () => {
+                const code = block.querySelector('code').textContent;
+                navigator.clipboard.writeText(code).then(() => {
+                    button.textContent = '✅ Copied!';
+                    setTimeout(() => button.textContent = '📋 Copy', 2000);
+                });
+            });
+            
+            block.style.position = 'relative';
+            block.appendChild(button);
+        });
+    </script>
+</body>
+</html>
